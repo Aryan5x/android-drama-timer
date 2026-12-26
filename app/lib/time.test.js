@@ -59,6 +59,56 @@ describe("isValidIST", () => {
   });
 });
 
+// isValidIST is strict, but the Redis read and POST trim before calling it.
+describe("spaces around a date", () => {
+  const padded = " 2026-12-19 12:00:00 ";
+
+  async function withRedis(redis) {
+    vi.resetModules();
+    vi.stubEnv("KV_REST_API_URL", "https://redis.example");
+    vi.stubEnv("KV_REST_API_TOKEN", "test-token");
+    vi.stubEnv("DRAMA_ADMIN_SECRET", "test-secret");
+    vi.doMock("@upstash/redis", () => ({
+      Redis: class {
+        constructor() {
+          return redis;
+        }
+      },
+    }));
+  }
+
+  afterEach(() => {
+    vi.doUnmock("@upstash/redis");
+    vi.unstubAllEnvs();
+  });
+
+  it("are accepted in a saved date", async () => {
+    const saved = { dramaNumber: 2, lastDramaDateIST: padded };
+    await withRedis({ get: async () => saved });
+    const { readDrama } = await import("./drama");
+
+    expect(await readDrama()).toEqual(saved);
+    expect(parseIST(saved.lastDramaDateIST)).toBe(parseIST(padded.trim()));
+  });
+
+  it("are removed from a posted date before it is saved", async () => {
+    const set = vi.fn();
+    await withRedis({ set, del: vi.fn() });
+    const { POST } = await import("../api/drama/route");
+
+    const response = await POST(
+      new Request("http://localhost/api/drama", {
+        method: "POST",
+        headers: { authorization: "Bearer test-secret" },
+        body: JSON.stringify({ dramaNumber: 2, lastDramaDateIST: padded }),
+      })
+    );
+
+    expect(response.status).toBe(200);
+    expect(set.mock.calls[0][1].lastDramaDateIST).toBe(padded.trim());
+  });
+});
+
 describe("getElapsed", () => {
   it("calculates weeks, days, hours, minutes and seconds", () => {
     const start = parseIST("2026-12-01 00:00:00");
