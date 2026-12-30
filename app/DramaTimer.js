@@ -1,20 +1,60 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getElapsed, getDramaColor } from "./lib/time";
+import { formatDuration, getElapsed, getDramaColor } from "./lib/time";
+
+function PastDramas({ history }) {
+  if (history.length === 0) return null;
+
+  return (
+    <details className="history">
+      <summary>Past Dramas ({history.length})</summary>
+      <ol className="history-list" tabIndex={0} aria-label="Past dramas, newest first">
+        {history.map((drama) => (
+          <li key={drama.lastDramaDateIST} className="history-item">
+            <div className="history-date">
+              <strong>#{drama.dramaNumber}</strong> {drama.lastDramaDateIST} IST
+            </div>
+            <div className="history-streak">
+              {drama.brokenStreakMs === null
+                ? "No earlier drama on record"
+                : `Broke a streak of ${formatDuration(drama.brokenStreakMs)}`}
+            </div>
+            {drama.sourceUrl && (
+              <a
+                href={drama.sourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Source for drama #${drama.dramaNumber} (opens in a new tab)`}
+              >
+                Source ↗
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </details>
+  );
+}
 
 export default function DramaTimer({
   lastDramaDateIST,
   dramaNumber,
   sourceUrl,
+  history,
+  renderedAt,
   siteCreatedDate,
 }) {
-  const [elapsed, setElapsed] = useState(() => getElapsed(lastDramaDateIST));
+  // The first render uses the server's time, so the browser produces the same
+  // text as the server. The browser's own clock takes over right after.
+  const [elapsed, setElapsed] = useState(() =>
+    getElapsed(lastDramaDateIST, renderedAt)
+  );
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setElapsed(getElapsed(lastDramaDateIST));
-    }, 1000);
+    const tick = () => setElapsed(getElapsed(lastDramaDateIST));
+    tick();
+    const interval = setInterval(tick, 1000);
     return () => clearInterval(interval);
   }, [lastDramaDateIST]);
 
@@ -26,6 +66,8 @@ export default function DramaTimer({
     year: "numeric",
     month: "long",
     day: "numeric",
+    // Same date everywhere, whatever time zone the server or visitor is in.
+    timeZone: "UTC",
   });
 
   return (
@@ -76,6 +118,8 @@ export default function DramaTimer({
       <div className={`status-line ${isRecent ? "pulse" : ""}`}>
         {isRecent ? "⚠️ Still fresh. Touch grass." : "✅ It's been calm... for now."}
       </div>
+
+      <PastDramas history={history} />
 
       <div className="footer">
         <div className="drama-count">

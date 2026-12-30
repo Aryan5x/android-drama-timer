@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseIST, getElapsed, getDramaColor, isValidIST } from "./time";
+import {
+  parseIST,
+  getElapsed,
+  getDramaColor,
+  isValidIST,
+  formatDuration,
+} from "./time";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -87,13 +93,13 @@ describe("spaces around a date", () => {
     await withRedis({ get: async () => saved });
     const { readDrama } = await import("./drama");
 
-    expect(await readDrama()).toEqual(saved);
+    expect(await readDrama()).toMatchObject(saved);
     expect(parseIST(saved.lastDramaDateIST)).toBe(parseIST(padded.trim()));
   });
 
   it("are removed from a posted date before it is saved", async () => {
-    const set = vi.fn();
-    await withRedis({ set, del: vi.fn() });
+    const save = vi.fn(async () => 1);
+    await withRedis({ get: async () => null, eval: save, del: vi.fn() });
     const { POST } = await import("../api/drama/route");
 
     const response = await POST(
@@ -105,7 +111,8 @@ describe("spaces around a date", () => {
     );
 
     expect(response.status).toBe(200);
-    expect(set.mock.calls[0][1].lastDramaDateIST).toBe(padded.trim());
+    const [, , [, saved]] = save.mock.calls[0];
+    expect(JSON.parse(saved).lastDramaDateIST).toBe(padded.trim());
   });
 });
 
@@ -131,6 +138,12 @@ describe("getElapsed", () => {
     });
   });
 
+  it("measures until the given time instead of the current time", () => {
+    const start = parseIST("2026-12-01 00:00:00");
+
+    expect(getElapsed("2026-12-01 00:00:00", start + 45_000).seconds).toBe(45);
+  });
+
   it("clamps future timestamps to zero elapsed time", () => {
     const now = parseIST("2026-12-19 12:00:00");
 
@@ -148,6 +161,22 @@ describe("getElapsed", () => {
     });
 
     expect(getDramaColor(result.totalMs)).toBe("red");
+  });
+});
+
+describe("formatDuration", () => {
+  const SECOND = 1000;
+  const HOUR = 60 * 60 * SECOND;
+  const DAY = 24 * HOUR;
+
+  it.each([
+    [0, "0 seconds"],
+    [SECOND, "1 second"],
+    [DAY, "1 day"],
+    [9 * DAY + 3 * HOUR + 5 * SECOND, "1 week, 2 days, 3 hours"],
+    [14 * DAY + 5 * SECOND, "2 weeks, 5 seconds"],
+  ])("writes %d ms as %s", (ms, text) => {
+    expect(formatDuration(ms)).toBe(text);
   });
 });
 

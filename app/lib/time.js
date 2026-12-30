@@ -21,11 +21,8 @@ export function isValidIST(value) {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(isoLike);
 }
 
-// Calculates elapsed time from the given IST date.
-export function getElapsed(fromDateIST) {
-  const now = Date.now();
-  const start = parseIST(fromDateIST);
-  const totalMs = Math.max(0, now - start);
+// Splits a duration into the units shown by the timer.
+export function splitDuration(totalMs) {
   let diff = totalMs;
 
   const weeks = Math.floor(diff / WEEK);
@@ -43,6 +40,29 @@ export function getElapsed(fromDateIST) {
   const seconds = Math.floor(diff / SECOND);
 
   return { weeks, days, hours, minutes, seconds, totalMs };
+}
+
+// Calculates elapsed time from the given IST date until `now`.
+export function getElapsed(fromDateIST, now = Date.now()) {
+  return splitDuration(Math.max(0, now - parseIST(fromDateIST)));
+}
+
+// Writes a duration using its three largest non-zero units,
+// e.g. "1 week, 2 days, 3 hours".
+export function formatDuration(totalMs) {
+  const { weeks, days, hours, minutes, seconds } = splitDuration(totalMs);
+  const parts = [
+    [weeks, "week"],
+    [days, "day"],
+    [hours, "hour"],
+    [minutes, "minute"],
+    [seconds, "second"],
+  ]
+    .filter(([value]) => value > 0)
+    .slice(0, 3)
+    .map(([value, unit]) => `${value} ${unit}${value === 1 ? "" : "s"}`);
+
+  return parts.join(", ") || "0 seconds";
 }
 
 // Red means the latest drama happened less than 24 hours ago.

@@ -4,9 +4,9 @@
   padding: 0;
 }
 
-html,
-body {
-  height: 100%;
+/* Dark scrollbars, to match the page. */
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -122,6 +122,101 @@ body {
 
 .green .status-line {
   color: #4dff88;
+}
+
+.history {
+  margin-bottom: 32px;
+}
+
+.history summary {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #aaa;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history summary::before {
+  content: "▸ ";
+}
+
+.history[open] summary::before {
+  content: "▾ ";
+}
+
+.history summary:hover {
+  color: #f0f0f0;
+}
+
+.history summary:focus-visible,
+.history-list:focus-visible,
+.history-item a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.history-list {
+  max-height: 320px;
+  margin-top: 12px;
+  padding: 4px 20px;
+  overflow-y: auto;
+  list-style: none;
+  text-align: left;
+  background: #131313;
+  border: 1px solid #232323;
+  border-radius: 14px;
+}
+
+.history-item {
+  position: relative;
+  padding: 14px 0 14px 24px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* The timeline: a line through every row, with a dot for each drama. */
+.history-item::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 1px;
+  background: #333;
+}
+
+.history-item:first-child::before {
+  top: 24px;
+}
+
+.history-item:last-child::before {
+  bottom: calc(100% - 24px);
+}
+
+.history-item::after {
+  content: "";
+  position: absolute;
+  top: 20px;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #777;
+}
+
+.history-date {
+  color: #d4d4d4;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-streak {
+  color: #999;
+}
+
+.history-item a {
+  color: #aaa;
 }
 
 .footer {

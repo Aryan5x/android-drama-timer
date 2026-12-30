@@ -15,6 +15,8 @@ export default async function Page() {
       lastDramaDateIST={drama.lastDramaDateIST}
       dramaNumber={drama.dramaNumber}
       sourceUrl={drama.sourceUrl}
+      history={drama.history}
+      renderedAt={Date.now()}
       siteCreatedDate={SITE_CREATED_DATE}
     />
   );

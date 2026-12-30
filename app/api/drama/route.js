@@ -3,10 +3,11 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import {
   readDrama,
   setDrama,
+  DramaConflictError,
   isValidSourceUrl,
   redis,
 } from "../../lib/drama";
-import { isValidIST } from "../../lib/time";
+import { getElapsed, isValidIST } from "../../lib/time";
 
 const MAX_FAILURES = 5;
 const WINDOW_SECONDS = 60;
@@ -18,10 +19,16 @@ function safeEqual(a, b) {
 
 export const dynamic = "force-dynamic";
 
-// GET: returns the current drama state (handy for checking what's live)
+// GET: returns the latest drama, how long the current streak has lasted, and
+// every logged drama, newest first.
 export async function GET() {
   try {
-    return NextResponse.json(await readDrama());
+    const { history, ...latest } = await readDrama();
+    return NextResponse.json({
+      ...latest,
+      currentStreakMs: getElapsed(latest.lastDramaDateIST).totalMs,
+      history,
+    });
   } catch (err) {
     console.error("Could not read from Redis:", err);
     return NextResponse.json(
@@ -31,7 +38,8 @@ export async function GET() {
   }
 }
 
-// POST: updates the drama state. Requires a matching secret token.
+// POST: logs a drama, or corrects one that has the same number or date.
+// Requires a matching secret token.
 //
 // Example:
 // curl -X POST https://your-site.vercel.app/api/drama \
@@ -118,6 +126,9 @@ export async function POST(request) {
   try {
     return await updateDrama(request);
   } catch (err) {
+    if (err instanceof DramaConflictError) {
+      return NextResponse.json({ error: err.message }, { status: 409 });
+    }
     console.error("Could not update the drama:", err);
     return NextResponse.json(
       { error: "Storage is unreachable." },
