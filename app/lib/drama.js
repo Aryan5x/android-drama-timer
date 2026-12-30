@@ -117,6 +117,12 @@ function withHistory(entries) {
   return { ...entries[0], history };
 }
 
+// The highest number logged so far. The latest drama does not always have it,
+// because an older drama can be added later with a higher number.
+export function getTotalDramas({ dramaNumber, history }) {
+  return Math.max(dramaNumber, ...history.map((drama) => drama.dramaNumber));
+}
+
 // Like getDrama(), but throws when Redis cannot be reached.
 export async function readDrama() {
   if (!redis) {

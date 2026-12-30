@@ -103,6 +103,18 @@ describe("drama history", () => {
     expect(history.map((d) => d.brokenStreakMs)).toEqual([DAY, 3 * DAY, null]);
   });
 
+  it("counts an older drama that was added with a higher number", async () => {
+    const { getDrama, getTotalDramas } = await import("./drama");
+    expect(getTotalDramas(await getDrama())).toBe(1);
+
+    await log(1, "2026-12-05 00:00:00");
+    await log(2, "2026-12-01 00:00:00");
+
+    const drama = await getDrama();
+    expect(drama.dramaNumber).toBe(1);
+    expect(getTotalDramas(drama)).toBe(2);
+  });
+
   it("corrects the entry with the same number or the same date", async () => {
     await log(1, "2026-12-01 00:00:00");
     await log(2, "2026-12-09 00:00:00");
