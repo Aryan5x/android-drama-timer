@@ -37,7 +37,14 @@ export const redis = createRedis();
 // that text can be compared later to see whether anything has changed.
 const rawRedis = redis && createRedis({ automaticDeserialization: false });
 
-const DRAMA_KEY = "drama:latest";
+const DRAMA_KEY =
+  process.env.VERCEL_ENV === "production"
+    ? "drama:latest"
+    : `drama:preview:${
+        process.env.VERCEL_GIT_PULL_REQUEST_ID
+          ? `pr-${process.env.VERCEL_GIT_PULL_REQUEST_ID}`
+          : process.env.VERCEL_GIT_COMMIT_REF || "local"
+      }`;
 
 // Saves the new value only if the old one is still what we read. Redis runs a
 // script as a single step, so nothing can change in between.
