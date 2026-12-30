@@ -1,5 +1,5 @@
 import DramaTimer from "./DramaTimer";
-import { getDrama } from "./lib/drama";
+import { getDrama, getPastDramas, getTotalDramas } from "./lib/drama";
 
 // Always fetch the latest data from Redis on each request — never cache.
 export const dynamic = "force-dynamic";
@@ -13,8 +13,10 @@ export default async function Page() {
   return (
     <DramaTimer
       lastDramaDateIST={drama.lastDramaDateIST}
-      dramaNumber={drama.dramaNumber}
+      dramaNumber={getTotalDramas(drama)}
       sourceUrl={drama.sourceUrl}
+      pastDramas={getPastDramas(drama)}
+      renderedAt={Date.now()}
       siteCreatedDate={SITE_CREATED_DATE}
     />
   );

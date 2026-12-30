@@ -4,9 +4,9 @@
   padding: 0;
 }
 
-html,
-body {
-  height: 100%;
+/* Dark scrollbars, to match the page. */
+html {
+  color-scheme: dark;
 }
 
 body {
@@ -122,6 +122,95 @@ body {
 
 .green .status-line {
   color: #4dff88;
+}
+
+.history {
+  margin-bottom: 32px;
+}
+
+.history summary {
+  display: inline-block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #aaa;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.history summary::before {
+  content: "▸ ";
+}
+
+.history[open] summary::before {
+  content: "▾ ";
+}
+
+.history summary:hover {
+  color: #f0f0f0;
+}
+
+.history summary:focus-visible,
+.history-table:focus-visible,
+.history-table a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.history-table {
+  max-height: 320px;
+  margin-top: 12px;
+  overflow: auto;
+  background: #131313;
+  border: 1px solid #232323;
+  border-radius: 14px;
+}
+
+.history-table table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.history-table th,
+.history-table td {
+  padding: 12px 16px;
+  color: #d4d4d4;
+}
+
+/* The header stays in view while the rows scroll. */
+.history-table th {
+  position: sticky;
+  top: 0;
+  background: #1a1a1a;
+  color: #999;
+  font-weight: 600;
+}
+
+.history-table td {
+  border-top: 1px solid #232323;
+}
+
+.history-table a {
+  color: inherit;
+}
+
+.history-end {
+  margin-top: 12px;
+  color: #999;
+  font-size: 13px;
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .history-table th,
+  .history-table td {
+    padding: 10px 8px;
+    font-size: 12px;
+  }
 }
 
 .footer {
