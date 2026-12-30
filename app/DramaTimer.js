@@ -9,33 +9,45 @@ function PastDramas({ dramas }) {
   return (
     <details className="history">
       <summary>Past dramas: {dramas.length}</summary>
-      <ol className="history-list" tabIndex={0} aria-label="Past dramas, newest first">
-        {dramas.map((drama) => (
-          <li key={drama.lastDramaDateIST} className="history-item">
-            <div className="history-date">
-              <strong>{drama.dramaNumber}.</strong> {drama.lastDramaDateIST} IST
-              {drama.sourceUrl && (
-                <>
-                  {", "}
-                  <a
-                    href={drama.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Source for drama #${drama.dramaNumber} (opens in a new tab)`}
-                  >
-                    Source ↗
-                  </a>
-                </>
-              )}
-            </div>
-            <div className="history-streak">
-              {drama.brokenStreakMs === null
-                ? "No earlier drama on record"
-                : `Broke a streak of ${formatDuration(drama.brokenStreakMs)}`}
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div className="history-table" role="region" aria-label="Past dramas, newest first" tabIndex={0}>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">S. No.</th>
+              <th scope="col">Date (IST)</th>
+              <th scope="col">Streak broken</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dramas.map((drama) => (
+              <tr key={drama.lastDramaDateIST}>
+                <td>{drama.dramaNumber}</td>
+                <td>{drama.lastDramaDateIST}</td>
+                <td>
+                  {/* The oldest drama has nothing before it to measure from. */}
+                  {drama.brokenStreakMs === null ? "—" : formatDuration(drama.brokenStreakMs)}
+                </td>
+                <td>
+                  {drama.sourceUrl ? (
+                    <a
+                      href={drama.sourceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Source for drama #${drama.dramaNumber} (opens in a new tab)`}
+                    >
+                      Link&nbsp;↗
+                    </a>
+                  ) : (
+                    "—"
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="history-end">No earlier drama on record</p>
     </details>
   );
 }
