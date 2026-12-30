@@ -22,7 +22,8 @@ instantly — no redeploy required.
 ## Drama history
 
 Logging a new drama with `POST /api/drama` keeps the earlier ones. They are listed
-under "Past Dramas" below the timer, each with its date and the streak it broke.
+under "Past Dramas" below the timer, each with its date and the streak it broke. The
+section is hidden until there is a drama before the latest one.
 
 - The drama with the newest date is always the one the timer counts from, so older
   dramas can be added later without resetting the timer.

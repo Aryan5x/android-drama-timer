@@ -3,14 +3,14 @@
 import { useEffect, useState } from "react";
 import { formatDuration, getElapsed, getDramaColor } from "./lib/time";
 
-function PastDramas({ history }) {
-  if (history.length === 0) return null;
+function PastDramas({ dramas }) {
+  if (dramas.length === 0) return null;
 
   return (
     <details className="history">
-      <summary>Past Dramas ({history.length})</summary>
+      <summary>Past Dramas ({dramas.length})</summary>
       <ol className="history-list" tabIndex={0} aria-label="Past dramas, newest first">
-        {history.map((drama) => (
+        {dramas.map((drama) => (
           <li key={drama.lastDramaDateIST} className="history-item">
             <div className="history-date">
               <strong>#{drama.dramaNumber}</strong> {drama.lastDramaDateIST} IST
@@ -41,7 +41,7 @@ export default function DramaTimer({
   lastDramaDateIST,
   dramaNumber,
   sourceUrl,
-  history,
+  pastDramas,
   renderedAt,
   siteCreatedDate,
 }) {
@@ -119,7 +119,7 @@ export default function DramaTimer({
         {isRecent ? "⚠️ Still fresh. Touch grass." : "✅ It's been calm... for now."}
       </div>
 
-      <PastDramas history={history} />
+      <PastDramas dramas={pastDramas} />
 
       <div className="footer">
         <div className="drama-count">

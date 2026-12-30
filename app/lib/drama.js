@@ -123,6 +123,12 @@ export function getTotalDramas({ dramaNumber, history }) {
   return Math.max(dramaNumber, ...history.map((drama) => drama.dramaNumber));
 }
 
+// Every drama before the latest one. The timer already shows the latest, so it
+// is not a past drama yet.
+export function getPastDramas({ history }) {
+  return history.slice(1);
+}
+
 // Like getDrama(), but throws when Redis cannot be reached.
 export async function readDrama() {
   if (!redis) {

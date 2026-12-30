@@ -134,6 +134,20 @@ describe("drama history", () => {
     expect((await get()).history).toHaveLength(1);
   });
 
+  it("does not count the latest drama as a past one", async () => {
+    const { getDrama, getPastDramas } = await import("./drama");
+    expect(getPastDramas(await getDrama())).toEqual([]);
+
+    await log(1, "2026-12-01 00:00:00");
+    expect(getPastDramas(await getDrama())).toEqual([]);
+
+    await log(2, "2026-12-04 00:00:00");
+    await log(3, "2026-12-05 00:00:00");
+    const past = getPastDramas(await getDrama());
+    expect(past.map((d) => d.dramaNumber)).toEqual([2, 1]);
+    expect(past[0].brokenStreakMs).toBe(3 * DAY);
+  });
+
   it("skips broken entries and drops bad source links", async () => {
     saved = {
       dramaNumber: 3,
