@@ -8,28 +8,31 @@ function PastDramas({ dramas }) {
 
   return (
     <details className="history">
-      <summary>Past Dramas ({dramas.length})</summary>
+      <summary>Past dramas: {dramas.length}</summary>
       <ol className="history-list" tabIndex={0} aria-label="Past dramas, newest first">
         {dramas.map((drama) => (
           <li key={drama.lastDramaDateIST} className="history-item">
             <div className="history-date">
-              <strong>#{drama.dramaNumber}</strong> {drama.lastDramaDateIST} IST
+              <strong>{drama.dramaNumber}.</strong> {drama.lastDramaDateIST} IST
+              {drama.sourceUrl && (
+                <>
+                  {", "}
+                  <a
+                    href={drama.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Source for drama #${drama.dramaNumber} (opens in a new tab)`}
+                  >
+                    Source ↗
+                  </a>
+                </>
+              )}
             </div>
             <div className="history-streak">
               {drama.brokenStreakMs === null
                 ? "No earlier drama on record"
                 : `Broke a streak of ${formatDuration(drama.brokenStreakMs)}`}
             </div>
-            {drama.sourceUrl && (
-              <a
-                href={drama.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Source for drama #${drama.dramaNumber} (opens in a new tab)`}
-              >
-                Source ↗
-              </a>
-            )}
           </li>
         ))}
       </ol>

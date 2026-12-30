@@ -106,7 +106,8 @@ async function updateDrama(request) {
     );
   }
 
-  if (sourceUrl !== undefined && !isValidSourceUrl(sourceUrl)) {
+  // The link is optional, so it can be left out or null.
+  if (sourceUrl != null && !isValidSourceUrl(sourceUrl)) {
     return NextResponse.json(
       { error: "sourceUrl must be a valid HTTP or HTTPS URL." },
       { status: 400 }

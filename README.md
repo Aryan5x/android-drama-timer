@@ -14,7 +14,7 @@ Android community drama, updating live down to the second.
 ## How it works
 
 The latest drama (`dramaNumber`, `lastDramaDateIST`, and `sourceUrl`) and a `history` array of
-the earlier ones are stored as a single JSON value under the key `drama:latest` in Redis. The `sourceUrl` field is optional
+the earlier ones are stored as a single JSON value under the key `drama:latest` in Redis. The `sourceUrl` field is optional (it can be left out or `null`)
 and contains the original drama source URL when provided. The homepage reads
 it fresh on every request (no caching), so updates show up basically
 instantly — no redeploy required.
@@ -22,7 +22,7 @@ instantly — no redeploy required.
 ## Drama history
 
 Logging a new drama with `POST /api/drama` keeps the earlier ones. They are listed
-under "Past Dramas" below the timer, each with its date and the streak it broke. The
+under "Past dramas" below the timer, each with its date and the streak it broke. The
 section is hidden until there is a drama before the latest one.
 
 - The drama with the newest date is always the one the timer counts from, so older

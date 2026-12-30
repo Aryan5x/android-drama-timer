@@ -148,6 +148,17 @@ describe("drama history", () => {
     expect(past[0].brokenStreakMs).toBe(3 * DAY);
   });
 
+  it("accepts a drama without a source link", async () => {
+    saved = { dramaNumber: 1, lastDramaDateIST: "2026-12-01 00:00:00", sourceUrl: null };
+    expect((await log(2, "2026-12-02 00:00:00", null)).status).toBe(200);
+    expect((await log(3, "2026-12-03 00:00:00")).status).toBe(200);
+    expect((await log(4, "2026-12-04 00:00:00", "not a link")).status).toBe(400);
+
+    const { history } = await get();
+    expect(history.map((d) => d.dramaNumber)).toEqual([3, 2, 1]);
+    expect(history.some((d) => "sourceUrl" in d)).toBe(false);
+  });
+
   it("skips broken entries and drops bad source links", async () => {
     saved = {
       dramaNumber: 3,
